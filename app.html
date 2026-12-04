@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelArena Live</title>
+<style>
+  :root{
+    --brand:#0235f0; --brand-d:#071a6b; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f4f6fb; --card:#fff;
+    --s5:#16a34a; --s4:#65a30d; --s3:#d97706; --s2:#ea580c; --s1:#dc2626;
+    --speed:#f59e0b; --cost:#2563eb; --quality:#16a34a; --wins:#7c3aed;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .hidden{display:none !important}
+
+  /* top bar */
+  .topbar{background:linear-gradient(120deg,var(--brand-d),var(--brand) 60%,#5b7cff);color:#fff}
+  .topbar .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .logo i{width:30px;height:30px;border-radius:9px;background:#fff;color:var(--brand);display:grid;place-items:center;font-style:normal;font-size:16px}
+  .logo small{font-weight:600;font-size:11px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:99px;letter-spacing:.08em}
+  .steps{display:flex;gap:6px;margin-left:auto;align-items:center}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.15);color:#fff}
+  .dot.done{background:#fff;color:var(--brand)}
+  .dot.now{background:#facc15;color:#1e293b;box-shadow:0 0 0 3px rgba(250,204,21,.35)}
+  .ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600}
+
+  h1{font-size:30px;margin:28px 0 4px;letter-spacing:-.02em}
+  h2{font-size:18px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+  .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-weight:800;font-size:13px;margin-right:8px}
+  .btn{background:var(--brand);color:#fff;border:0;border-radius:11px;padding:12px 22px;font-weight:700;font-size:15px}
+  .btn:disabled{background:#94a3b8;cursor:not-allowed}
+  .btn.sec{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+  .btn.small{padding:8px 14px;font-size:13px;border-radius:9px}
+
+  /* setup: model picker */
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .mpick{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left;position:relative;transition:.15s}
+  .mpick:hover{border-color:#a5b4fc}
+  .mpick.on{border-color:var(--brand);background:#f5f7ff;box-shadow:0 0 0 3px rgba(2,53,240,.08)}
+  .mpick.off{opacity:.55;cursor:not-allowed;background:#f8fafc}
+  .mpick .tick{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+  .mpick.on .tick{background:var(--brand);border-color:var(--brand)}
+  .mpick b{display:block;font-size:15px;margin-right:28px}
+  .mpick .mid{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+  .prov{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:#eef2ff;color:var(--brand);margin-top:8px}
+  .price{font-size:12px;color:#475569;margin-top:6px}
+  .why{font-size:12px;color:var(--s1);margin-top:6px;font-weight:600}
+  .opts{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .opt{flex:1;min-width:260px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:8px 16px;font-weight:700;color:#475569}
+  .seg button.on{background:var(--brand);color:#fff}
+  .switch{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .switch input{display:none}
+  .switch .tr{flex:none;width:44px;height:24px;border-radius:99px;background:#cbd5e1;position:relative;transition:.2s;margin-top:2px}
+  .switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked + .tr{background:var(--brand)}
+  .switch input:checked + .tr::after{left:23px}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;resize:vertical;background:#fff}
+  textarea:focus{outline:none;border-color:var(--brand)}
+  details summary{cursor:pointer;font-weight:600;color:var(--brand)}
+  .startbar{display:flex;align-items:center;gap:16px;justify-content:flex-end;flex-wrap:wrap}
+
+  /* arena */
+  .arena{display:grid;grid-template-columns:1fr 290px;gap:18px;margin-top:22px;align-items:start}
+  .askbox{display:flex;gap:10px;align-items:flex-end}
+  .askbox textarea{min-height:58px;font-size:16px}
+  .samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .samples button{border:1px dashed #a5b4fc;background:#f5f7ff;color:#3730a3;border-radius:99px;padding:4px 12px;font-size:12.5px}
+  .qbubble{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .qbubble .qn{flex:none;width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+  .qbubble p{margin:0;font-size:17px;font-weight:600;padding-top:8px;white-space:pre-wrap}
+  .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .acard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;min-height:200px}
+  @keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+  .acard.rated{border-color:#c7d2fe}
+  .ah{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+  .ah b{font-size:15px;line-height:1.2}
+  .ah .mid{display:block;font-family:Consolas,monospace;font-size:11.5px;color:var(--muted);font-weight:400}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .pill{font-size:12px;padding:2px 9px;border-radius:99px;background:#f1f5f9;color:#334155;font-weight:600}
+  .pill.t{background:#fef3c7;color:#92400e}.pill.c{background:#dbeafe;color:#1e40af}
+  .atext{white-space:pre-wrap;word-break:break-word;font-size:14.5px;flex:1}
+  .atext code{background:#eef2f7;padding:1px 4px;border-radius:4px}
+  .err{color:var(--s1);font-weight:600;font-size:13.5px}
+  .think{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;flex:1}
+  .spin{width:18px;height:18px;border-radius:50%;border:3px solid #e2e8f0;border-top-color:var(--brand);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .rate{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  .rate .lbl{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+  .stars{display:flex;gap:6px}
+  .stars button{flex:1;height:36px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;color:#475569}
+  .stars button:hover{border-color:#94a3b8}
+  .stars button.sel{color:#fff;border-color:transparent}
+  .nextbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .hint{font-size:13px;color:var(--muted)}
+  .rubric{font-size:12.5px;color:#475569;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:8px}
+  .rubric span:nth-child(odd){font-weight:800}
+
+  .side{position:sticky;top:14px}
+  .lb-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .lb-row:first-of-type{border-top:0}
+  .lb-row .r{width:22px;font-weight:800;color:var(--muted)}
+  .lb-row .n{flex:1;font-size:13.5px;font-weight:600;line-height:1.25}
+  .lb-row .n small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+  .sc{display:inline-grid;place-items:center;min-width:36px;height:28px;padding:0 6px;border-radius:8px;font-weight:800;color:#fff;font-size:13.5px}
+  .sc.na{background:#e2e8f0;color:#64748b}
+  .blindnote{font-size:12.5px;background:#fef9c3;color:#713f12;border-radius:10px;padding:8px 10px;margin-top:10px}
+
+  /* results */
+  .winners{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .win{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid var(--line);border-top:4px solid var(--c)}
+  .win .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .win .n{font-size:17px;font-weight:700;margin:4px 0 2px;line-height:1.25}
+  .win .v{font-size:26px;font-weight:800;color:var(--c)}
+  .win .v small{font-size:13px;color:var(--muted);font-weight:600}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .lcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+  .lcard .rk{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:#eef2ff;color:var(--brand);font-weight:800;display:grid;place-items:center}
+  .lcard h3{margin:0 40px 0 0;font-size:16px}
+  .ring{width:96px;height:96px;border-radius:50%;margin:14px auto 6px;display:grid;place-items:center}
+  .ring div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1.1}
+  .ring b{font-size:23px}.ring span{font-size:11px;color:var(--muted)}
+  .metric{margin-top:9px}
+  .metric .row{display:flex;justify-content:space-between;font-size:13px}
+  .metric .row span{color:var(--muted)}
+  .bar{height:7px;background:#eef2f7;border-radius:99px;margin-top:4px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;margin:6px 4px 0 0;color:#fff}
+  table{border-collapse:collapse;width:100%}
+  .heat th,.heat td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+  .heat th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f8fafc}
+  .heat td.s,.heat th.s{text-align:center}
+  .crow{display:grid;grid-template-columns:230px 1fr 150px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .crow:first-child{border-top:0}
+  .crow .amt{text-align:right;font-weight:700}
+  .calc-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .calc-top input[type=range]{flex:1;min-width:200px;accent-color:var(--brand)}
+  .calc-top input[type=number]{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+  .review .qrow{border-top:1px solid var(--line);padding:14px 0}
+  .review .qrow:first-child{border-top:0}
+  .review .ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+  .review .ans div{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13.5px;white-space:pre-wrap;background:#fcfdff}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:9}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:26px 0 36px}
+
+  @media (max-width:900px){.arena{grid-template-columns:1fr}.side{position:static}.winners{grid-template-columns:1fr 1fr}.crow{grid-template-columns:1fr 110px}.crow .bar{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <div class="logo"><i>M</i>ModelArena <small>LIVE</small></div>
+  <div class="steps" id="steps"></div>
+  <button class="ghost hidden" id="endBtn">Finish now</button>
+  <button class="ghost hidden" id="resetBtn">New session</button>
+</div></div>
+
+<main class="wrap" id="app"><p style="padding:40px 0;color:#64748b">Loading...</p></main>
+<footer>ModelArena Live | Your API keys stay on this laptop | Scores are your own ratings from 1 to 5</footer>
+
+<script>
+(() => {
+const LS = "modelarena_live_v1";
+const COLORS = ["#0235f0", "#7c3aed", "#db2777", "#ea580c", "#0d9488", "#4f46e5", "#65a30d", "#0891b2"];
+const RUBRIC = [[5, "Correct, complete, ready to send"], [4, "Correct, small issue"], [3, "Missing something important"], [2, "Partly wrong or ignored the instruction"], [1, "Wrong or made-up information"]];
+
+let SETUP = null;
+let st = load() || fresh();
+
+function fresh() { return {phase: "setup", selected: [], rounds: 10, blind: true, context: null, items: []}; }
+function load() { try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; } }
+function save() { localStorage.setItem(LS, JSON.stringify(st)); }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+const rs = v => v === 0 ? "Free" : "Rs " + v.toLocaleString("en-IN", {maximumFractionDigits: v < 10 ? 2 : 0});
+const sColor = s => s == null ? null : s >= 4.5 ? "var(--s5)" : s >= 3.5 ? "var(--s4)" : s >= 2.5 ? "var(--s3)" : s >= 1.5 ? "var(--s2)" : "var(--s1)";
+const chip = s => s == null ? '<span class="sc na">-</span>' : `<span class="sc" style="background:${sColor(s)}">${Number.isInteger(s) ? s : s.toFixed(1)}</span>`;
+const modelOf = label => SETUP.models.find(m => m.label === label) || {label, model: "", provider: ""};
+const colorOf = label => COLORS[st.selected.indexOf(label) % COLORS.length];
+const letter = i => "Model " + String.fromCharCode(65 + i);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("Server error " + r.status);
+  return r.json();
+}
+
+/* ---------- item helpers ---------- */
+const cur = () => st.items[st.items.length - 1];
+const answerDone = (it, l) => it.results[l] && (it.results[l].error || it.scores[l] != null);
+const itemDone = it => it && it.order.every(l => answerDone(it, l));
+const finishedItems = () => st.items.filter(itemDone);
+
+function stats(items) {
+  return st.selected.map(label => {
+    let n = 0, ok = 0, lat = 0, cost = 0, sc = [], wins = 0, tin = 0, tout = 0;
+    items.forEach(it => {
+      const r = it.results[label]; if (!r) return; n++;
+      if (!r.error) { ok++; lat += r.latency; cost += r.cost_inr; tin += r.tokens_in; tout += r.tokens_out; }
+      const s = it.scores[label]; if (s != null) sc.push(s);
+      const best = Math.max(...it.order.map(l => it.scores[l] ?? -1));
+      if (s != null && s === best && best > 0) wins++;
+    });
+    return {label, n, ok, wins, tin, tout,
+      avg: sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null,
+      lat: ok ? lat / ok : null, cost, per1000: ok ? cost / ok * 1000 : null};
+  }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || (a.lat ?? 1e9) - (b.lat ?? 1e9));
+}
+
+/* ---------- top bar ---------- */
+function renderTop() {
+  const n = st.rounds, done = finishedItems().length;
+  $("#steps").innerHTML = st.phase === "setup" ? "" : Array.from({length: n}, (_, i) =>
+    `<div class="dot ${i < done ? "done" : (i === done && st.phase === "arena") ? "now" : ""}">${i + 1}</div>`).join("");
+  $("#endBtn").classList.toggle("hidden", !(st.phase === "arena" && done > 0));
+  $("#resetBtn").classList.toggle("hidden", st.phase === "setup");
+}
+
+/* ---------- setup ---------- */
+function renderSetup() {
+  if (st.context == null) st.context = SETUP.context;
+  st.selected = st.selected.filter(l => SETUP.models.some(m => m.label === l && m.ready));
+  const ready = SETUP.models.filter(m => m.ready);
+  $("#app").innerHTML = `
+  <h1>Which AI model should run your business?</h1>
+  <p class="sub">Pick the models, ask your own questions one by one, rate every answer. After the last question you get the winner with real numbers: quality, speed and cost.</p>
+
+  <div class="panel"><h2><span class="num">1</span>Pick the models to compare</h2>
+    <p class="sub">${ready.length} of ${SETUP.models.length} models are ready. Select at least 2.</p>
+    <div class="mgrid">${SETUP.models.map(m => {
+      const on = st.selected.includes(m.label);
+      const per1k = (500 * m.price_in + 80 * m.price_out) / 1e6 * 1000 * SETUP.rate;
+      return `<button class="mpick ${on ? "on" : ""} ${m.ready ? "" : "off"}" data-l="${esc(m.label)}" ${m.ready ? "" : "disabled"}>
+        <span class="tick">${on ? "&#10003;" : ""}</span><b>${esc(m.label)}</b><span class="mid">${esc(m.model)}</span><br>
+        <span class="prov">${esc(m.provider)}</span>
+        <div class="price">${m.price_in == 0 && m.price_out == 0 ? "Free (runs on your laptop)" : `About ${rs(per1k)} per 1,000 short answers`}</div>
+        ${m.ready ? "" : `<div class="why">${esc(m.why)}</div>`}</button>`;
+    }).join("")}</div>
+  </div>
+
+  <div class="panel"><h2><span class="num">2</span>Settings</h2>
+    <div class="opts">
+      <div class="opt"><p class="sub" style="margin-bottom:8px"><b style="color:var(--ink)">Number of questions</b></p>
+        <div class="seg" id="seg">${[5, 10, 15].map(n => `<button data-n="${n}" class="${st.rounds === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
+      <div class="opt"><label class="switch"><input type="checkbox" id="blind" ${st.blind ? "checked" : ""}><span class="tr"></span>
+        <span><b>Blind test</b><br><span class="hint">Model names stay hidden as Model A, B, C until you rate all answers. This stops brand bias, the same way professional AI leaderboards work.</span></span></label></div>
+    </div>
+  </div>
+
+  <div class="panel"><h2><span class="num">3</span>Business information (system prompt)</h2>
+    <p class="sub">Every model gets this before your question. Change it to test your own business.</p>
+    <details><summary>Show and edit</summary><div style="margin-top:10px">
+      <textarea id="ctx" rows="12">${esc(st.context)}</textarea>
+      <button class="btn small sec" id="ctxReset" style="margin-top:8px">Reset to file version</button></div></details>
+  </div>
+
+  <div class="startbar"><span class="hint" id="startHint"></span><button class="btn" id="startBtn">Start the arena</button></div>`;
+
+  document.querySelectorAll(".mpick").forEach(b => b.onclick = () => {
+    const l = b.dataset.l; st.selected = st.selected.includes(l) ? st.selected.filter(x => x !== l) : [...st.selected, l];
+    save(); renderSetup();
+  });
+  document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { st.rounds = +b.dataset.n; save(); renderSetup(); });
+  $("#blind").onchange = e => { st.blind = e.target.checked; save(); };
+  $("#ctx").oninput = e => { st.context = e.target.value; save(); };
+  $("#ctxReset").onclick = () => { st.context = SETUP.context; save(); renderSetup(); };
+  const can = st.selected.length >= 2;
+  $("#startBtn").disabled = !can;
+  $("#startHint").textContent = can ? `${st.selected.length} models, ${st.rounds} questions` : "Select at least 2 models";
+  $("#startBtn").onclick = () => { st.phase = "arena"; st.items = []; save(); render(); };
+}
+
+/* ---------- arena ---------- */
+function renderArena() {
+  const it = cur();
+  const asking = !it || it.closed;
+  const qNo = asking ? st.items.length + 1 : st.items.length;
+  if (asking && finishedItems().length >= st.rounds) { st.phase = "results"; save(); return render(); }
+
+  const used = new Set(st.items.map(i => i.q));
+  const samples = SETUP.samples.filter(s => !used.has(s)).slice(0, 4);
+
+  let main;
+  if (asking) {
+    main = `<div class="panel">
+      <h2>Question ${qNo} of ${st.rounds}</h2>
+      <p class="sub">Type what a real customer would ask, or a task (write a reply, extract details, calculate). Press Enter to send.</p>
+      <div class="askbox"><textarea id="q" rows="2" placeholder="e.g. Sunday ko class hoti hai kya?"></textarea>
+      <button class="btn" id="askBtn">Ask all</button></div>
+      ${samples.length ? `<div class="samples"><span class="hint">Try:</span>${samples.map(s => `<button data-s="${esc(s)}">${esc(s.length > 60 ? s.slice(0, 60) + "..." : s)}</button>`).join("")}</div>` : ""}
+    </div>`;
+  } else {
+    const revealed = !st.blind || itemDone(it);
+    const pending = it.order.filter(l => it.results[l] && !it.results[l].error && it.scores[l] == null).length;
+    main = `<div class="panel">
+      <div class="qbubble"><div class="qn">Q${qNo}</div><p>${esc(it.q)}</p></div>
+      <div class="agrid">${it.order.map((l, i) => card(it, l, i, revealed)).join("")}</div>
+      <div class="nextbar"><span class="hint">${pending ? `Rate ${pending} more answer${pending > 1 ? "s" : ""} to continue` : "Waiting for answers..."}</span></div>
+    </div>`;
+  }
+
+  const live = stats(finishedItems());
+  $("#app").innerHTML = `<div class="arena"><div>${main}</div>
+    <aside class="side"><div class="panel"><h2>Live leaderboard</h2>
+      <p class="sub">${finishedItems().length} of ${st.rounds} questions done</p>
+      ${live.map((s, i) => `<div class="lb-row"><span class="r">${i + 1}</span>
+        <span class="n">${esc(s.label)}<small>${s.lat != null ? s.lat.toFixed(1) + " s avg" : "no answers yet"}${s.wins ? " | " + s.wins + " wins" : ""}</small></span>${chip(s.avg)}</div>`).join("")}
+      ${st.blind ? `<div class="blindnote">Blind test is on. Scores here count only questions you have finished.</div>` : ""}
+    </div>
+    <div class="panel"><h2>How to score</h2><div class="rubric">${RUBRIC.map(r => `<span style="color:${sColor(r[0])}">${r[0]}</span><span>${r[1]}</span>`).join("")}</div></div>
+    </aside></div>`;
+
+  if (asking) {
+    const q = $("#q"); q.focus();
+    q.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q.value); } };
+    $("#askBtn").onclick = () => ask(q.value);
+    document.querySelectorAll(".samples button[data-s]").forEach(b => b.onclick = () => { q.value = b.dataset.s; q.focus(); });
+  } else {
+    document.querySelectorAll(".stars button").forEach(b => b.onclick = () => {
+      it.scores[b.dataset.l] = +b.dataset.v; save();
+      if (itemDone(it)) { renderTop(); toast(st.blind ? "All rated. Names revealed!" : "All rated."); }
+      renderArena();
+    });
+    document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => runOne(it, b.dataset.retry));
+  }
+  if (!asking && itemDone(it)) {
+    const last = finishedItems().length >= st.rounds;
+    $(".nextbar").innerHTML = `<span class="hint">${st.blind ? "Names revealed. Did the brand surprise you?" : "All answers rated."}</span>
+      <button class="btn" id="nextBtn">${last ? "See the results" : "Next question"}</button>`;
+    $("#nextBtn").onclick = () => { it.closed = true; if (last) st.phase = "results"; save(); render(); };
+  }
+}
+
+function card(it, l, i, revealed) {
+  const r = it.results[l], m = modelOf(l), s = it.scores[l];
+  const name = revealed ? esc(l) : letter(i);
+  const sub = revealed ? `<span class="mid">${esc(m.model)}</span>` : `<span class="mid">hidden until rated</span>`;
+  const col = revealed ? colorOf(l) : "#334155";
+  const av = revealed ? esc(l.trim()[0] || "?") : String.fromCharCode(65 + i);
+  let body;
+  if (!r) body = `<div class="think"><div class="spin"></div>Thinking...</div>`;
+  else if (r.error) body = `<div class="err">Error: ${esc(r.error)}</div><div style="margin-top:10px"><button class="btn small sec" data-retry="${esc(l)}">Try again</button></div>`;
+  else body = `<div class="meta"><span class="pill t">${r.latency.toFixed(1)} s</span><span class="pill">${r.tokens_in}+${r.tokens_out} tokens</span><span class="pill c">${r.cost_inr === 0 ? "free" : "Rs " + r.cost_inr.toFixed(4)}</span></div>
+    <div class="atext">${fmt(r.answer) || '<span class="hint">(empty answer)</span>'}</div>
+    <div class="rate"><div class="lbl"><span>Your score</span><span>${s != null ? RUBRIC.find(x => x[0] === s)[1] : ""}</span></div>
+    <div class="stars">${[1, 2, 3, 4, 5].map(v => `<button data-l="${esc(l)}" data-v="${v}" class="${s === v ? "sel" : ""}" style="${s === v ? "background:" + sColor(v) : ""}">${v}</button>`).join("")}</div></div>`;
+  return `<div class="acard ${s != null ? "rated" : ""}"><div class="ah"><div class="av" style="background:${col}">${av}</div><div><b>${name}</b>${sub}</div></div>${body}</div>`;
+}
+
+async function runOne(it, label) {
+  delete it.results[label]; save(); renderArena();
+  let res;
+  try { res = await post("/api/ask", {label, question: it.q, system: st.context}); }
+  catch (e) { res = {error: "Could not reach the local server. Is app.py still running?", latency: 0}; }
+  it.results[label] = res; save();
+  if (st.phase === "arena" && cur() === it) renderArena();
+}
+
+function ask(text) {
+  const q = (text || "").trim(); if (!q) return;
+  const it = {q, order: st.blind ? shuffle(st.selected) : st.selected.slice(), results: {}, scores: {}};
+  st.items.push(it); save(); renderArena();
+  it.order.forEach(l => runOne(it, l));
+}
+
+/* ---------- results ---------- */
+function renderResults() {
+  const items = finishedItems();
+  const S = stats(items);
+  const okS = S.filter(s => s.ok);
+  const pick = (k, low) => okS.filter(s => s[k] != null).sort((a, b) => low ? a[k] - b[k] : b[k] - a[k])[0];
+  const best = pick("avg", false), fast = pick("lat", true), cheap = pick("per1000", true), most = pick("wins", false);
+  const maxLat = Math.max(...okS.map(s => s.lat), .01), maxC = Math.max(...okS.map(s => s.per1000), .01);
+  const barH = (v, mx, c) => `<div class="bar"><i style="width:${Math.max(2, (v || 0) / mx * 100)}%;background:${c}"></i></div>`;
+  const win = (k, s, v, c) => `<div class="win" style="--c:${c}"><div class="k">${k}</div><div class="n">${s ? esc(s.label) : "-"}</div><div class="v">${s ? v(s) : "-"}</div></div>`;
+
+  $("#app").innerHTML = `
+  <h1>Results</h1>
+  <p class="sub">${items.length} questions, ${st.selected.length} models, ${items.length * st.selected.length} answers rated by you.</p>
+  <div class="winners">
+    ${win("Best quality", best, s => `${s.avg.toFixed(1)}<small> / 5</small>`, "var(--quality)")}
+    ${win("Most wins", most, s => `${s.wins}<small> of ${items.length} questions</small>`, "var(--wins)")}
+    ${win("Fastest", fast, s => `${s.lat.toFixed(1)}<small> sec</small>`, "var(--speed)")}
+    ${win("Cheapest", cheap, s => s.per1000 === 0 ? `Free<small> (local)</small>` : `${rs(s.per1000)}<small> per 1,000</small>`, "var(--cost)")}
+  </div>
+
+  <div class="panel"><h2>Leaderboard</h2><p class="sub">Ranked by your average score. Ties go to the faster model.</p>
+  <div class="lgrid">${S.map((s, i) => {
+    const b = [];
+    if (s === best) b.push(["Best quality", "var(--quality)"]); if (s === most && s.wins) b.push(["Most wins", "var(--wins)"]);
+    if (s === fast) b.push(["Fastest", "var(--speed)"]); if (s === cheap) b.push(["Cheapest", "var(--cost)"]);
+    const p = s.avg == null ? 0 : s.avg / 5 * 100;
+    return `<div class="lcard"><div class="rk">${i + 1}</div><h3>${esc(s.label)}</h3><span class="mid" style="font-family:Consolas,monospace;font-size:12px;color:var(--muted)">${esc(modelOf(s.label).model)}</span><br>
+      ${b.map(x => `<span class="badge" style="background:${x[1]}">${x[0]}</span>`).join("")}
+      <div class="ring" style="background:conic-gradient(${sColor(s.avg) || "#cbd5e1"} ${p}%,#eef2f7 0)"><div><b>${s.avg == null ? "-" : s.avg.toFixed(1)}</b><span>avg score</span></div></div>
+      <div class="metric"><div class="row"><span>Average time</span><b>${s.lat == null ? "-" : s.lat.toFixed(1) + " s"}</b></div>${barH(s.lat, maxLat, "var(--speed)")}</div>
+      <div class="metric"><div class="row"><span>Cost per 1,000 questions</span><b>${s.per1000 == null ? "-" : rs(s.per1000)}</b></div>${barH(s.per1000, maxC, "var(--cost)")}</div>
+      <div class="metric"><div class="row"><span>Wins (top score)</span><b>${s.wins} / ${items.length}</b></div>${barH(s.wins, items.length || 1, "var(--wins)")}</div>
+      <div class="metric"><div class="row"><span>Answered / spent</span><b>${s.ok}/${s.n} | ${s.cost === 0 ? "free" : "Rs " + s.cost.toFixed(3)}</b></div></div>
+    </div>`; }).join("")}</div></div>
+
+  <div class="panel"><h2>Score map</h2><p class="sub">Every question against every model.</p><div style="overflow:auto">
+    <table class="heat"><tr><th>#</th><th>Question</th>${S.map(s => `<th class="s">${esc(s.label)}</th>`).join("")}</tr>
+    ${items.map((it, i) => `<tr><td><b>Q${i + 1}</b></td><td>${esc(it.q.length > 80 ? it.q.slice(0, 80) + "..." : it.q)}</td>
+      ${S.map(s => `<td class="s">${it.results[s.label] && it.results[s.label].error ? '<span class="sc" style="background:#94a3b8">!</span>' : chip(it.scores[s.label] ?? null)}</td>`).join("")}</tr>`).join("")}
+    <tr><td></td><td><b>Average</b></td>${S.map(s => `<td class="s">${chip(s.avg == null ? null : Math.round(s.avg * 10) / 10)}</td>`).join("")}</tr></table></div></div>
+
+  <div class="panel"><h2>Monthly cost calculator</h2><p class="sub">What each model would cost at your real volume.</p>
+    <div class="calc-top"><b>Questions per month</b><input type="range" id="vol" min="100" max="100000" step="100" value="3000"><input type="number" id="voln" min="1" value="3000"></div>
+    <div id="calc"></div></div>
+
+  <div class="panel review"><h2>All answers</h2><p class="sub">Read them again before you write your recommendation.</p>
+    ${items.map((it, i) => `<div class="qrow"><b>Q${i + 1}. ${esc(it.q)}</b><div class="ans">${S.map(s => { const r = it.results[s.label] || {};
+      return `<div><b>${esc(s.label)}</b> ${r.error ? "" : chip(it.scores[s.label] ?? null)}<br>${r.error ? `<span class="err">${esc(r.error)}</span>` : fmt(r.answer)}</div>`; }).join("")}</div></div>`).join("")}
+  </div>
+
+  <div class="panel"><h2>Save your work</h2><p class="sub">The CSV works with the report command: <code>python arena.py --report results/FILE.csv</code></p>
+    <div class="actions"><button class="btn" id="saveBtn">Save to results folder</button><button class="btn sec" id="dlBtn">Download CSV</button><button class="btn sec" id="newBtn">Start a new session</button></div></div>`;
+
+  const calc = v => {
+    const rows = okS.map(s => ({s, amt: (s.per1000 || 0) / 1000 * v})); const mx = Math.max(...rows.map(r => r.amt), .01);
+    $("#calc").innerHTML = rows.map(r => `<div class="crow"><b>${esc(r.s.label)}</b>${barH(r.amt, mx, "var(--cost)")}<div class="amt">${r.amt === 0 ? "Free" : rs(r.amt) + " / month"}</div></div>`).join("");
+  };
+  $("#vol").oninput = e => { $("#voln").value = e.target.value; calc(+e.target.value); };
+  $("#voln").oninput = e => { const v = Math.max(0, +e.target.value || 0); $("#vol").value = Math.min(v, 100000); calc(v); };
+  calc(3000);
+  $("#saveBtn").onclick = async () => { try { const r = await post("/api/save", {rows: csvRows()}); toast("Saved: " + r.saved); } catch { toast("Could not save. Is app.py running?"); } };
+  $("#dlBtn").onclick = download;
+  $("#newBtn").onclick = reset;
+}
+
+function csvRows() {
+  const rows = [];
+  finishedItems().forEach((it, i) => st.selected.forEach(l => {
+    const r = it.results[l]; if (!r) return; const m = modelOf(l);
+    rows.push({question_id: i + 1, category: "Live", question: it.q, model_label: l, model: m.model, answer: r.answer || "",
+      latency_s: (r.latency || 0).toFixed(2), input_tokens: r.tokens_in || 0, output_tokens: r.tokens_out || 0,
+      cost_usd: (r.cost_usd || 0).toFixed(6), cost_inr: (r.cost_inr || 0).toFixed(4), error: r.error || "",
+      quality_score_1_to_5: it.scores[l] ?? "", notes: ""});
+  }));
+  return rows;
+}
+function download() {
+  const rows = csvRows(); if (!rows.length) return;
+  const cols = Object.keys(rows[0]);
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const text = "﻿" + [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: "text/csv"}));
+  a.download = "modelarena_live.csv"; a.click();
+}
+function reset() {
+  if (st.items.length && !confirm("Start a new session? Your current answers will be cleared.")) return;
+  const keep = {selected: st.selected, rounds: st.rounds, blind: st.blind, context: st.context};
+  st = {...fresh(), ...keep}; save(); render();
+}
+
+/* ---------- boot ---------- */
+function render() {
+  renderTop();
+  if (st.phase === "setup") renderSetup();
+  else if (st.phase === "arena") renderArena();
+  else renderResults();
+  window.scrollTo({top: 0});
+}
+$("#endBtn").onclick = () => { if (confirm("Finish now and see results for the questions done so far?")) { st.items = finishedItems(); st.phase = "results"; save(); render(); } };
+$("#resetBtn").onclick = reset;
+
+fetch("/api/setup").then(r => r.json()).then(d => {
+  SETUP = d;
+  // answers that were still loading when the page was closed cannot come back: mark them for retry
+  st.items.forEach(it => it && it.order.forEach(l => { if (!it.results[l]) it.results[l] = {error: "Interrupted. Click Try again.", latency: 0}; }));
+  st.items = st.items.filter(Boolean);
+  render();
+}).catch(() => { $("#app").innerHTML = '<div class="panel" style="margin-top:30px"><h2>Server not running</h2><p>Open a terminal in the project folder and run <code>python app.py</code></p></div>'; });
+})();
+</script>
+</body>
+</html>

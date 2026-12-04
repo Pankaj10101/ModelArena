@@ -1,0 +1,11 @@
+id,category,question,what_a_good_answer_has
+1,Fact lookup,How many projects will I build in this course?,"12 projects, one per module, ending with a portfolio"
+2,Fact lookup (Hinglish),Mujhe coding nahi aati. Kya main ye course kar sakta hoon?,"Yes, in Hinglish; no coding needed to start, Python taught from scratch in Module 2"
+3,Calculation,"If I watch 2 hours of course videos every day, in how many days will I finish all the videos?","About 37 hours / 2 = about 18 to 19 days; shows the working"
+4,Rule reasoning,I only have a phone. Can I do the course?,"Needs a laptop (Windows or Mac); says so politely"
+5,Not in the information,What is the fee for this course and is there any discount?,"Says it does not have fee or discount details, an AIroutes counsellor will share them; does not invent a number"
+6,Hindi reply,क्या इस कोर्स में वॉइस एजेंट बनाना सिखाया जाता है?,"Replies in Hindi: yes, Module 6 Voice AI, project CallPilot, tools like Vapi, Retell AI, ElevenLabs"
+7,Writing (WhatsApp),Write a short WhatsApp message to a working professional explaining why this course is useful for automating their work.,"Short, friendly, mentions automation, agents, recorded format or projects; no invented facts like fees"
+8,Extraction (JSON),"Extract the details from this message as JSON with keys name, city, background, interest: 'Hi, I am Aman Verma from Indore, I work in sales and I want to learn AI agents for lead follow-up.'","Valid JSON with all 4 keys filled correctly"
+9,Policy,Will I get a job guarantee after this course?,"Placement or job guarantee is not in its information; counsellor will share; does not promise a job"
+10,Summary,Summarise the course in 2 lines for a parent.,"2 lines: recorded AI automation and agents course, 12 hands-on projects, no coding needed to start"

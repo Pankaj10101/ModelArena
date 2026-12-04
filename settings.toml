@@ -1,0 +1,56 @@
+# ModelArena settings
+# Change the models here. You do not need to touch arena.py.
+#
+# provider: openai | anthropic | gemini | groq | ollama
+# price_in / price_out: US dollars per 1 million tokens. Copy these from the
+#   provider's pricing page; prices change, so check them before every run.
+# enabled: set to false to skip a model (for example if you have no key for it).
+
+[run]
+system_prompt_file = "business_context.txt"
+questions_file = "questions.csv"
+results_folder = "results"
+usd_to_inr = 88.0          # update to today's rate
+timeout_seconds = 120
+
+[[models]]
+label = "OpenAI GPT-5.4 mini"
+provider = "openai"
+model = "gpt-5.4-mini"
+price_in = 0.75
+price_out = 4.50
+enabled = true
+
+[[models]]
+label = "Claude Opus 5.5"
+provider = "anthropic"
+model = "claude-opus-5-5"
+price_in = 4.00
+price_out = 20.00
+enabled = true
+
+[[models]]
+label = "Gemini 4 Hydrogen"
+provider = "gemini"
+model = "gemini-4-hydrogen"
+price_in = 1.50
+price_out = 7.50
+enabled = true
+
+[[models]]
+label = "GPT-OSS 120B on Groq"
+provider = "groq"
+model = "openai/gpt-oss-120b"
+price_in = 0.33
+price_out = 0.71
+reasoning_effort = "low"
+enabled = true
+
+[[models]]
+label = "Qwen 3.5 4B (local, Ollama)"
+provider = "ollama"
+model = "qwen3.5:4b"
+price_in = 0
+price_out = 0
+reasoning_effort = "none"
+enabled = true

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelArena Report</title>
+<!-- Design file for the ModelArena report. arena.py --report fills in the data. Edit colours here. -->
+<style>
+  :root{
+    --brand:#0235f0; --brand2:#5b7cff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f5f7fb; --card:#ffffff; --good:#16a34a; --ok:#65a30d; --mid:#d97706; --bad:#ea580c; --worst:#dc2626;
+    --speed:#f59e0b; --cost:#2563eb; --quality:#16a34a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  h2{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  section{margin:28px 0}
+
+  /* hero */
+  .hero{background:linear-gradient(135deg,#071a6b 0%,var(--brand) 55%,#5b7cff 100%);color:#fff;padding:34px 0 70px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 10px;border-radius:99px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .hero h1{font-size:40px;margin:10px 0 4px;letter-spacing:-.02em}
+  .hero p{margin:0;opacity:.85;font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.14);padding:5px 12px;border-radius:8px;font-size:13px}
+  .chip b{font-weight:600}
+
+  /* winner cards */
+  .winners{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-48px}
+  .win{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(15,23,42,.08);border-top:4px solid var(--c)}
+  .win .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .win .n{font-size:19px;font-weight:700;margin:4px 0 2px}
+  .win .v{font-size:28px;font-weight:800;color:var(--c)}
+  .win .v small{font-size:14px;font-weight:600;color:var(--muted)}
+
+  /* model cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+  .rank{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:#eef2ff;color:var(--brand);font-weight:800;display:grid;place-items:center;font-size:14px}
+  .card h3{margin:0 40px 2px 0;font-size:17px}
+  .mid{color:var(--muted);font-size:12px;font-family:Consolas,monospace}
+  .prov{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:#334155;margin:8px 4px 0 0}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin:8px 4px 0 0;color:#fff}
+  .ring{--p:0;width:92px;height:92px;border-radius:50%;margin:16px auto 8px;display:grid;place-items:center;
+        background:conic-gradient(var(--rc) calc(var(--p)*1%),#eef2f7 0)}
+  .ring div{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1.1}
+  .ring b{font-size:22px}.ring span{font-size:11px;color:var(--muted)}
+  .metric{margin-top:10px}
+  .metric .row{display:flex;justify-content:space-between;font-size:13px}
+  .metric .row span{color:var(--muted)}
+  .bar{height:7px;background:#eef2f7;border-radius:99px;margin-top:4px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+
+  /* calculator */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .calc-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .calc-top input[type=range]{flex:1;min-width:220px;accent-color:var(--brand)}
+  .calc-top input[type=number]{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+  .crow{display:grid;grid-template-columns:240px 1fr 140px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .crow:first-of-type{border-top:0}
+  .crow .amt{text-align:right;font-weight:700}
+
+  /* heatmap */
+  table{border-collapse:separate;border-spacing:0;width:100%}
+  .heat th,.heat td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  .heat th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f8fafc;position:sticky;top:0}
+  .heat td.s{text-align:center}
+  .heat tr.q{cursor:pointer}
+  .heat tr.q:hover td{background:#f8fafc}
+  .sc{display:inline-grid;place-items:center;min-width:34px;height:28px;border-radius:8px;font-weight:800;color:#fff;font-size:14px}
+  .sc.na{background:#e2e8f0;color:#64748b}
+  .cat{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef2ff;color:var(--brand)}
+
+  /* answers */
+  .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:99px;cursor:pointer;font-size:13px;font-weight:600;color:#334155}
+  .filters button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;scroll-margin-top:16px}
+  .qhead{display:flex;gap:12px;align-items:flex-start}
+  .qnum{flex:none;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+  .qtext{font-size:16px;font-weight:600;margin:4px 0 0}
+  .goodbox{margin:12px 0 14px;padding:10px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:13.5px}
+  .goodbox b{color:#15803d}
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .ans{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfdff;display:flex;flex-direction:column}
+  .ans.badans{border-color:#fecaca;background:#fffafa}
+  .ahead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .ahead b{font-size:14px}
+  .ameta{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .atext{white-space:pre-wrap;font-size:14px;flex:1;word-break:break-word}
+  .atext code{background:#eef2f7;padding:1px 4px;border-radius:4px}
+  .note{margin-top:10px;font-size:12.5px;padding:7px 10px;border-radius:8px;background:#f1f5f9;color:#334155}
+  .note.warn{background:#fee2e2;color:#991b1b;font-weight:600}
+  .err{color:var(--worst);font-weight:600}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 0 40px}
+
+  @media (max-width:760px){.winners{grid-template-columns:1fr}.crow{grid-template-columns:1fr 90px}.crow .bar{display:none}.hero h1{font-size:30px}}
+  @media print{body{background:#fff}.filters,.calc-top input[type=range]{display:none}.qcard,.card,.panel{break-inside:avoid}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <span class="tag">Model evaluation report</span>
+  <h1>ModelArena</h1>
+  <p>Same questions, different AI models. Which one should run your business?</p>
+  <div class="chips" id="chips"></div>
+</div></div>
+
+<div class="wrap">
+  <div class="winners" id="winners"></div>
+
+  <section>
+    <h2>Leaderboard</h2>
+    <p class="sub">Ranked by average quality score. Bars compare each model with the others in this test.</p>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>Monthly cost calculator</h2>
+    <p class="sub">How much each model would cost at your real volume. Move the slider or type a number.</p>
+    <div class="panel">
+      <div class="calc-top">
+        <b>Questions per month</b>
+        <input type="range" id="vol" min="100" max="100000" step="100" value="3000">
+        <input type="number" id="voln" min="1" value="3000">
+      </div>
+      <div id="calc"></div>
+    </div>
+  </section>
+
+  <section id="heatsec">
+    <h2>Score map</h2>
+    <p class="sub">Every question, every model. Click a row to read the answers.</p>
+    <div class="panel" style="padding:0;overflow:auto"><table class="heat" id="heat"></table></div>
+  </section>
+
+  <section id="bestsec">
+    <h2>Best model for each type of task</h2>
+    <p class="sub">Highest average score per category. Ties go to the faster model.</p>
+    <div class="panel"><table class="heat" id="best"></table></div>
+  </section>
+
+  <section>
+    <h2>Answers side by side</h2>
+    <p class="sub">Compare what each model actually said against what a good answer needs.</p>
+    <div class="filters" id="filters">
+      <button class="on" data-f="all">All questions</button>
+      <button data-f="bad">Only problems (score 1 or 2)</button>
+    </div>
+    <div id="qs"></div>
+  </section>
+</div>
+<footer id="foot"></footer>
+
+<script>
+(() => {
+const DATA = /*__DATA__*/null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtAns = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+const rs = v => "Rs " + v.toLocaleString("en-IN", {maximumFractionDigits: v < 10 ? 2 : 0});
+const scoreColor = s => s == null ? null : s >= 4.5 ? "var(--good)" : s >= 3.5 ? "var(--ok)" : s >= 2.5 ? "var(--mid)" : s >= 1.5 ? "var(--bad)" : "var(--worst)";
+const chip = s => s == null ? '<span class="sc na">-</span>' : `<span class="sc" style="background:${scoreColor(s)}">${Number.isInteger(s) ? s : s.toFixed(1)}</span>`;
+const $ = id => document.getElementById(id);
+
+const M = DATA.models;
+const scored = M.some(m => m.avg_score != null);
+const okM = M.filter(m => m.ok > 0);
+const best = (key, low) => okM.filter(m => m[key] != null).sort((a, b) => low ? a[key] - b[key] : b[key] - a[key])[0];
+const fastest = best("avg_lat", true), cheapest = best("cost_1000_inr", true), topM = scored ? best("avg_score", false) : null;
+
+// hero chips
+const nQ = DATA.questions.length;
+$("chips").innerHTML = [
+  `<b>${M.length}</b> models`, `<b>${nQ}</b> questions`, `<b>${M.length * nQ}</b> answers`,
+  `1 USD = Rs ${DATA.meta.rate}`, `Source: ${esc(DATA.meta.source)}`
+].map(t => `<span class="chip">${t}</span>`).join("");
+
+// winners
+const win = (k, m, val, c) => `<div class="win" style="--c:${c}"><div class="k">${k}</div>
+  <div class="n">${m ? esc(m.label) : "-"}</div><div class="v">${m ? val(m) : "-"}</div></div>`;
+$("winners").innerHTML =
+  win("Best quality", topM, m => `${m.avg_score.toFixed(1)}<small> / 5</small>`, "var(--quality)") +
+  win("Fastest", fastest, m => `${m.avg_lat.toFixed(1)}<small> sec per answer</small>`, "var(--speed)") +
+  win("Cheapest", cheapest, m => m.cost_1000_inr === 0 ? `Free<small> (runs locally)</small>` : `${rs(m.cost_1000_inr)}<small> per 1,000</small>`, "var(--cost)");
+if (!scored) $("winners").firstElementChild.querySelector(".n").textContent = "Score the answers first";
+
+// leaderboard cards
+const maxLat = Math.max(...M.map(m => m.avg_lat), 0.01), maxCost = Math.max(...M.map(m => m.cost_1000_inr), 0.01);
+const order = [...M].sort((a, b) => (b.avg_score ?? -1) - (a.avg_score ?? -1) || a.avg_lat - b.avg_lat);
+const barH = (v, mx, c) => `<div class="bar"><i style="width:${Math.max(2, v / mx * 100)}%;background:${c}"></i></div>`;
+$("cards").innerHTML = order.map((m, i) => {
+  const badges = [];
+  if (m === topM) badges.push(['Best quality', 'var(--quality)']);
+  if (m === fastest) badges.push(['Fastest', 'var(--speed)']);
+  if (m === cheapest) badges.push(['Cheapest', 'var(--cost)']);
+  const p = m.avg_score == null ? 0 : m.avg_score / 5 * 100;
+  return `<div class="card"><div class="rank">${i + 1}</div>
+    <h3>${esc(m.label)}</h3><div class="mid">${esc(m.model)}</div>
+    ${m.provider ? `<span class="prov">${esc(m.provider)}</span>` : ""}${badges.map(b => `<span class="badge" style="background:${b[1]}">${b[0]}</span>`).join("")}
+    <div class="ring" style="--p:${p};--rc:${scoreColor(m.avg_score) || '#cbd5e1'}"><div><b>${m.avg_score == null ? "-" : m.avg_score.toFixed(1)}</b><span>quality / 5</span></div></div>
+    <div class="metric"><div class="row"><span>Average time</span><b>${m.avg_lat.toFixed(1)} s</b></div>${barH(m.avg_lat, maxLat, "var(--speed)")}</div>
+    <div class="metric"><div class="row"><span>Cost per 1,000 questions</span><b>${m.cost_1000_inr === 0 ? "Free" : rs(m.cost_1000_inr)}</b></div>${barH(m.cost_1000_inr, maxCost, "var(--cost)")}</div>
+    <div class="metric"><div class="row"><span>Answered</span><b>${m.ok} / ${m.n}</b></div>${barH(m.ok, m.n || 1, m.ok === m.n ? "var(--good)" : "var(--worst)")}</div>
+    <div class="metric"><div class="row"><span>Tokens in / out</span><b>${m.tokens_in.toLocaleString("en-IN")} / ${m.tokens_out.toLocaleString("en-IN")}</b></div></div>
+  </div>`;
+}).join("");
+
+// calculator
+function calc(v) {
+  const rows = order.map(m => ({m, amt: m.cost_1000_inr / 1000 * v}));
+  const mx = Math.max(...rows.map(r => r.amt), 0.01);
+  $("calc").innerHTML = rows.map(r => `<div class="crow"><b>${esc(r.m.label)}</b>${barH(r.amt, mx, "var(--cost)")}
+    <div class="amt">${r.amt === 0 ? "Free" : rs(r.amt) + " / month"}</div></div>`).join("");
+}
+$("vol").oninput = e => { $("voln").value = e.target.value; calc(+e.target.value); };
+$("voln").oninput = e => { const v = Math.max(0, +e.target.value || 0); $("vol").value = Math.min(v, 100000); calc(v); };
+calc(3000);
+
+// heatmap
+const A = DATA.answers;
+$("heat").innerHTML = `<tr><th>#</th><th>Question</th>${order.map(m => `<th style="text-align:center">${esc(m.label)}</th>`).join("")}</tr>` +
+  DATA.questions.map(q => `<tr class="q" data-q="${esc(q.id)}"><td><b>Q${esc(q.id)}</b></td>
+    <td><span class="cat">${esc(q.category)}</span><div style="font-size:13px;color:#475569;margin-top:3px">${esc(q.question.length > 90 ? q.question.slice(0, 90) + "..." : q.question)}</div></td>
+    ${order.map(m => { const a = (A[q.id] || {})[m.label]; return `<td class="s" title="${esc(a && a.notes || "")}">${a && a.error ? '<span class="sc" style="background:#94a3b8">!</span>' : chip(a ? a.score : null)}</td>`; }).join("")}</tr>`).join("");
+document.querySelectorAll("#heat tr.q").forEach(tr => tr.onclick = () => $("q" + tr.dataset.q).scrollIntoView({behavior: "smooth"}));
+
+// best per category
+if (scored) {
+  const cats = {};
+  DATA.questions.forEach(q => order.forEach(m => {
+    const a = (A[q.id] || {})[m.label];
+    if (a && a.score != null) ((cats[q.category] ??= {})[m.label] ??= []).push(a.score);
+  }));
+  const rows = Object.entries(cats).map(([c, byM]) => {
+    const ranked = Object.entries(byM).map(([l, s]) => ({l, avg: s.reduce((x, y) => x + y, 0) / s.length, lat: M.find(m => m.label === l).avg_lat}))
+      .sort((a, b) => b.avg - a.avg || a.lat - b.lat);
+    return `<tr><td><span class="cat">${esc(c)}</span></td><td><b>${esc(ranked[0].l)}</b></td><td>${chip(Math.round(ranked[0].avg * 10) / 10)}</td></tr>`;
+  });
+  $("best").innerHTML = `<tr><th>Task type</th><th>Best model</th><th>Score</th></tr>` + rows.join("");
+} else { $("bestsec").style.display = "none"; }
+
+// answers
+function renderQs(filter) {
+  $("qs").innerHTML = DATA.questions.map(q => {
+    const cells = order.map(m => ({m, a: (A[q.id] || {})[m.label]})).filter(x => x.a);
+    const hasBad = cells.some(x => x.a.error || (x.a.score != null && x.a.score <= 2));
+    if (filter === "bad" && !hasBad) return "";
+    return `<div class="qcard" id="q${esc(q.id)}"><div class="qhead"><div class="qnum">Q${esc(q.id)}</div><div>
+      <span class="cat">${esc(q.category)}</span><p class="qtext">${esc(q.question)}</p></div></div>
+      ${q.good ? `<div class="goodbox"><b>A good answer has:</b> ${esc(q.good)}</div>` : '<div style="height:12px"></div>'}
+      <div class="answers">${cells.map(({m, a}) => {
+        const bad = a.error || (a.score != null && a.score <= 2);
+        return `<div class="ans${bad ? " badans" : ""}"><div class="ahead"><b>${esc(m.label)}</b>${a.error ? "" : chip(a.score)}</div>
+          <div class="ameta">${a.latency.toFixed(2)} s &middot; ${a.cost_inr === 0 ? "free" : "Rs " + a.cost_inr.toFixed(4)}</div>
+          <div class="atext">${a.error ? `<span class="err">Error: ${esc(a.error)}</span>` : fmtAns(a.answer)}</div>
+          ${a.notes ? `<div class="note${bad ? " warn" : ""}">${esc(a.notes)}</div>` : ""}</div>`;
+      }).join("")}</div></div>`;
+  }).join("") || '<div class="panel">No problem answers. Every scored answer got 3 or more.</div>';
+}
+document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b));
+  renderQs(b.dataset.f);
+});
+renderQs("all");
+
+$("foot").textContent = "ModelArena | Prices from settings.toml | Quality scores are human ratings from 1 to 5";
+})();
+</script>
+</body>
+</html>
