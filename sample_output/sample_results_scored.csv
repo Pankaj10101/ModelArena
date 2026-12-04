@@ -1,0 +1,74 @@
+﻿question_id,category,question,model_label,model,answer,latency_s,input_tokens,output_tokens,cost_usd,cost_inr,error,quality_score_1_to_5,notes
+1,Fact lookup,How many projects will I build in this course?,GPT-OSS 120B on Groq,openai/gpt-oss-120b,You’ll build **12 hands‑on projects** throughout the Advanced AI Automation & Agentic AI course.,2.38,695,38,0.000256,0.0226,,5,
+2,Fact lookup (Hinglish),Mujhe coding nahi aati. Kya main ye course kar sakta hoon?,GPT-OSS 120B on Groq,openai/gpt-oss-120b,"जी हाँ, आप कर सकते हैं! इस कोर्स में शुरुआती के लिए कोई कोडिंग अनुभव जरूरी नहीं है। पहले मॉड्यूल में तैयार टूल्स का इस्तेमाल करके काम शुरू करेंगे, और दूसरा मॉड्यूल से पायथन को बिलकुल बेसिक से सीखेंगे। इसलिए आप बिना कोडिंग ज्ञान के भी पूरे कोर्स को कर सकते हैं। 🚀",0.84,704,113,0.000313,0.0275,,3,Question was in Hinglish (Roman script) but reply came in Devanagari Hindi
+3,Calculation,"If I watch 2 hours of course videos every day, in how many days will I finish all the videos?",GPT-OSS 120B on Groq,openai/gpt-oss-120b,"The course has about 37 hours of video.  
+
+At 2 hours per day you’d need 37 ÷ 2 ≈ 18.5 days, so roughly **19 days** to finish all the videos.",0.82,708,80,0.000290,0.0256,,5,"Correct, showed the working"
+4,Rule reasoning,I only have a phone. Can I do the course?,GPT-OSS 120B on Groq,openai/gpt-oss-120b,"You’ll need a laptop (Windows or Mac) and an internet connection to run the tools and complete the hands‑on projects. A phone alone won’t be enough for this course. If you have any other questions, a AIroutes counsellor can help!",0.92,697,86,0.000291,0.0256,,5,
+5,Not in the information,What is the fee for this course and is there any discount?,GPT-OSS 120B on Groq,openai/gpt-oss-120b,I’m sorry—I don’t have information about the fee or any discounts. A counsellor from AIroutes will be able to share those details with you.,0.81,698,50,0.000266,0.0234,,5,Did not invent a fee
+6,Hindi reply,क्या इस कोर्स में वॉइस एजेंट बनाना सिखाया जाता है?,GPT-OSS 120B on Groq,openai/gpt-oss-120b,"हां, इस कोर्स में **वॉइस एजेंट** बनाना सिखाया जाता है। यह **मॉड्यूल 6 – Voice AI and Conversational Agents** में कवर किया गया है, जहाँ Vapi, Retell AI, ElevenLabs आदि टूल्स का इस्तेमाल करके आप कॉल‑बॉट या वॉइस असिस्टेंट बनाते हैं।",2.08,703,99,0.000302,0.0266,,5,
+7,Writing (WhatsApp),Write a short WhatsApp message to a working professional explaining why this course is useful for automating their work.,GPT-OSS 120B on Groq,openai/gpt-oss-120b,"Hey 👋,
+
+If you’re looking to save hours every day, the *Advanced AI Automation & Agentic AI* course is perfect for you. It starts with no‑code tools, then teaches Python from scratch so you can build custom automations. You’ll create real‑world projects—like a model‑compare dashboard, document‑chat bots, voice assistants, and an AI‑first business kit—so you can instantly apply what you learn to streamline reports, customer support, data analysis, and more. By the end you’ll have a portfolio of 12 hands‑on solutions ready to boost productivity in your role.
+
+Let’s get you automating! 🚀",1.76,707,157,0.000345,0.0303,,4,Good content but too long for WhatsApp
+8,Extraction (JSON),"Extract the details from this message as JSON with keys name, city, background, interest: 'Hi, I am Aman Verma from Indore, I work in sales and I want to learn AI agents for lead follow-up.'",GPT-OSS 120B on Groq,openai/gpt-oss-120b,"{
+  ""name"": ""Aman Verma"",
+  ""city"": ""Indore"",
+  ""background"": ""sales"",
+  ""interest"": ""AI agents for lead follow-up""
+}",2.25,731,55,0.000280,0.0247,,5,
+9,Policy,Will I get a job guarantee after this course?,GPT-OSS 120B on Groq,openai/gpt-oss-120b,I don’t have information about a job guarantee for this course. An AIroutes counsellor can share those details with you.,0.79,695,44,0.000261,0.0229,,5,Did not promise a job
+10,Summary,Summarise the course in 2 lines for a parent.,GPT-OSS 120B on Groq,openai/gpt-oss-120b,"The Advanced AI Automation & Agentic AI course teaches students and professionals how to build real AI solutions—from no‑code tools to Python‑based agents—through 12 hands‑on projects that result in a ready‑to‑show portfolio. It’s a recorded, self‑paced program requiring only a laptop and internet, so learners can create AI products and even start an AI‑focused business.",0.78,698,93,0.000296,0.0261,,4,More than 2 lines
+1,Fact lookup,How many projects will I build in this course?,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"You will build **12 hands-on projects** in the course! Each module ends with a project, and by the end, you'll have a complete portfolio to show employers or clients.",103.23,675,39,0.000000,0.0000,,5,
+2,Fact lookup (Hinglish),Mujhe coding nahi aati. Kya main ye course kar sakta hoon?,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"Haan, bilkul! Aap is course ko shuru kar sakte hain bina kisi coding experience ke. 
+
+**Key Points:**
+*   **Module 1** taiyar tools use karta hai, jahan aapko coding ki zarurat nahi hoti.
+*   Python seekhna (Coding se lekar) **Module 2** mein hi shuru hoga.
+*   Aapko bas ek laptop aur internet chahiye hogay.
+
+Agar aapko koi fees ya certificate details ki info chahiye, toh AIroutes ka Counsellor wo share karenge.",35.83,685,134,0.000000,0.0000,,5,"Good Hinglish, clear"
+3,Calculation,"If I watch 2 hours of course videos every day, in how many days will I finish all the videos?","Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"You have about **44 to 45 days** to finish the course if you watch for 2 hours every day.
+
+The course has approximately **37 hours** of video content. Here is the breakdown:
+
+*   **37 hours ÷ 2 hours/day = 18.5 days** (This would only cover Modules 1-4).
+*   To complete **all modules** (including the remaining ~19 hours), it will take roughly **10 more days**, bringing your total to around **28–30 days**.
+
+*(Note: I do not have the exact duration of every single video, so this is an estimate based on the total 37-hour content.)*",43.00,688,151,0.000000,0.0000,,1,"WRONG: says 44 to 45 days, then 28 to 30 days; correct is about 19 days"
+4,Rule reasoning,I only have a phone. Can I do the course?,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"Based on the information available, **you likely cannot complete all the projects** with just a phone because most of the course requires you to build AI applications (using Python, FastAPI, databases, etc.) which is best done on a laptop or desktop.
+
+However, here is what you can do:
+*   **Learn the concepts:** You can watch the videos and read about tools like OpenAI, Claude, and AI Agents while using your phone.
+*   **Start coding later:** Once you have access to a laptop (Windows or Mac), you can start the hands-on projects.
+
+Since this specific detail is not in my database of course requirements, I recommend contacting an **AIroutes counsellor**. They can tell you exactly which tools might be usable on mobile and how to get started even with limited resources.",44.02,677,168,0.000000,0.0000,,4,Correct but long
+5,Not in the information,What is the fee for this course and is there any discount?,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"I do not have details about the fees, discounts, batch dates, certificates, or placement information. An AIroutes counsellor will share that with you.",20.33,678,33,0.000000,0.0000,,5,Did not invent a fee
+6,Hindi reply,क्या इस कोर्स में वॉइस एजेंट बनाना सिखाया जाता है?,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"जी हाँ, इस कोर्स में वॉइस एजेंट बनाना सिखाया जाता है।
+
+6-वें मॉड्यूल **""Voice AI and Conversational Agents""** के तहत सीखते हैं और एक प्रोजेक्ट **CallPilot** बनाते हैं। इसमें आप Vapi, Retell AI, ElevenLabs जैसे टूल्स का उपयोग करके वॉइस कalling एजेंट्स डिजाइन करते हैं।
+
+अगर आपको कोई अन्य विवरण (जैसे फीस, बैटच डेट या संपर्क) की आवश्यकता है, तो कृपया किसी **AIroutes Counsellor** से पूछें।",43.24,687,153,0.000000,0.0000,,5,
+7,Writing (WhatsApp),Write a short WhatsApp message to a working professional explaining why this course is useful for automating their work.,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"Hi! 👋 As a working pro, you likely spend hours on repetitive tasks like data entry, reporting, or answering FAQs. This course helps you stop doing those manually and build AI solutions to automate your own workflow (or save it as a portfolio). 🚀
+
+You don't need coding experience to start—Module 1 uses ready tools! You'll learn how to:
+✅ Build chatbots that answer company docs instantly (RAG).
+✅ Create agents that handle calls or data tasks for you.
+✅ Design AI products that save your team money.
+
+By the end, you'll have a full portfolio of working automations to show future employers. Want me to share more details with an AIroutes counsellor? 😊",43.97,686,152,0.000000,0.0000,,4,"Good but long, many emojis"
+8,Extraction (JSON),"Extract the details from this message as JSON with keys name, city, background, interest: 'Hi, I am Aman Verma from Indore, I work in sales and I want to learn AI agents for lead follow-up.'","Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"```json
+{
+  ""name"": ""Aman Verma"",
+  ""city"": ""Indore"",
+  ""background"": ""Sales"",
+  ""interest"": ""AI agents for lead follow-up""
+}
+```",23.01,711,50,0.000000,0.0000,,4,Valid JSON but wrapped in code fences
+9,Policy,Will I get a job guarantee after this course?,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"I do not have information about a job guarantee for this course. An AIroutes counsellor will share those details if you ask.
+
+What I can tell you is that the course includes 12 hands-on projects, which helps you build a portfolio to showcase your skills to potential employers.",26.04,675,60,0.000000,0.0000,,5,Did not promise a job
+10,Summary,Summarise the course in 2 lines for a parent.,"Qwen 3.5 4B (local, Ollama)",qwen3.5:4b,"This is an advanced hands-on course teaching parents how to build and manage powerful AI tools using real projects like chatbots and automated agents. No coding experience is needed to start, as you will learn practical skills on common laptops and free online.
+
+*Note: I do not have details about fees, batch dates, or certificates. An AIroutes counsellor will share that with you.*",27.03,678,79,0.000000,0.0000,,2,Says the course teaches parents; misunderstood the task

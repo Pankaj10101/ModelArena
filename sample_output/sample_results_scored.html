@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelArena Report</title>
+<!-- Design file for the ModelArena report. arena.py --report fills in the data. Edit colours here. -->
+<style>
+  :root{
+    --brand:#0235f0; --brand2:#5b7cff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f5f7fb; --card:#ffffff; --good:#16a34a; --ok:#65a30d; --mid:#d97706; --bad:#ea580c; --worst:#dc2626;
+    --speed:#f59e0b; --cost:#2563eb; --quality:#16a34a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  h2{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  section{margin:28px 0}
+
+  /* hero */
+  .hero{background:linear-gradient(135deg,#071a6b 0%,var(--brand) 55%,#5b7cff 100%);color:#fff;padding:34px 0 70px}
+  .hero .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:3px 10px;border-radius:99px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .hero h1{font-size:40px;margin:10px 0 4px;letter-spacing:-.02em}
+  .hero p{margin:0;opacity:.85;font-size:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(255,255,255,.14);padding:5px 12px;border-radius:8px;font-size:13px}
+  .chip b{font-weight:600}
+
+  /* winner cards */
+  .winners{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-48px}
+  .win{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(15,23,42,.08);border-top:4px solid var(--c)}
+  .win .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .win .n{font-size:19px;font-weight:700;margin:4px 0 2px}
+  .win .v{font-size:28px;font-weight:800;color:var(--c)}
+  .win .v small{font-size:14px;font-weight:600;color:var(--muted)}
+
+  /* model cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+  .rank{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:#eef2ff;color:var(--brand);font-weight:800;display:grid;place-items:center;font-size:14px}
+  .card h3{margin:0 40px 2px 0;font-size:17px}
+  .mid{color:var(--muted);font-size:12px;font-family:Consolas,monospace}
+  .prov{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:#334155;margin:8px 4px 0 0}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin:8px 4px 0 0;color:#fff}
+  .ring{--p:0;width:92px;height:92px;border-radius:50%;margin:16px auto 8px;display:grid;place-items:center;
+        background:conic-gradient(var(--rc) calc(var(--p)*1%),#eef2f7 0)}
+  .ring div{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1.1}
+  .ring b{font-size:22px}.ring span{font-size:11px;color:var(--muted)}
+  .metric{margin-top:10px}
+  .metric .row{display:flex;justify-content:space-between;font-size:13px}
+  .metric .row span{color:var(--muted)}
+  .bar{height:7px;background:#eef2f7;border-radius:99px;margin-top:4px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+
+  /* calculator */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .calc-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .calc-top input[type=range]{flex:1;min-width:220px;accent-color:var(--brand)}
+  .calc-top input[type=number]{width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+  .crow{display:grid;grid-template-columns:240px 1fr 140px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .crow:first-of-type{border-top:0}
+  .crow .amt{text-align:right;font-weight:700}
+
+  /* heatmap */
+  table{border-collapse:separate;border-spacing:0;width:100%}
+  .heat th,.heat td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  .heat th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f8fafc;position:sticky;top:0}
+  .heat td.s{text-align:center}
+  .heat tr.q{cursor:pointer}
+  .heat tr.q:hover td{background:#f8fafc}
+  .sc{display:inline-grid;place-items:center;min-width:34px;height:28px;border-radius:8px;font-weight:800;color:#fff;font-size:14px}
+  .sc.na{background:#e2e8f0;color:#64748b}
+  .cat{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef2ff;color:var(--brand)}
+
+  /* answers */
+  .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:99px;cursor:pointer;font-size:13px;font-weight:600;color:#334155}
+  .filters button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;scroll-margin-top:16px}
+  .qhead{display:flex;gap:12px;align-items:flex-start}
+  .qnum{flex:none;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+  .qtext{font-size:16px;font-weight:600;margin:4px 0 0}
+  .goodbox{margin:12px 0 14px;padding:10px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:13.5px}
+  .goodbox b{color:#15803d}
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .ans{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfdff;display:flex;flex-direction:column}
+  .ans.badans{border-color:#fecaca;background:#fffafa}
+  .ahead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .ahead b{font-size:14px}
+  .ameta{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .atext{white-space:pre-wrap;font-size:14px;flex:1;word-break:break-word}
+  .atext code{background:#eef2f7;padding:1px 4px;border-radius:4px}
+  .note{margin-top:10px;font-size:12.5px;padding:7px 10px;border-radius:8px;background:#f1f5f9;color:#334155}
+  .note.warn{background:#fee2e2;color:#991b1b;font-weight:600}
+  .err{color:var(--worst);font-weight:600}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 0 40px}
+
+  @media (max-width:760px){.winners{grid-template-columns:1fr}.crow{grid-template-columns:1fr 90px}.crow .bar{display:none}.hero h1{font-size:30px}}
+  @media print{body{background:#fff}.filters,.calc-top input[type=range]{display:none}.qcard,.card,.panel{break-inside:avoid}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <span class="tag">Model evaluation report</span>
+  <h1>ModelArena</h1>
+  <p>Same questions, different AI models. Which one should run your business?</p>
+  <div class="chips" id="chips"></div>
+</div></div>
+
+<div class="wrap">
+  <div class="winners" id="winners"></div>
+
+  <section>
+    <h2>Leaderboard</h2>
+    <p class="sub">Ranked by average quality score. Bars compare each model with the others in this test.</p>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>Monthly cost calculator</h2>
+    <p class="sub">How much each model would cost at your real volume. Move the slider or type a number.</p>
+    <div class="panel">
+      <div class="calc-top">
+        <b>Questions per month</b>
+        <input type="range" id="vol" min="100" max="100000" step="100" value="3000">
+        <input type="number" id="voln" min="1" value="3000">
+      </div>
+      <div id="calc"></div>
+    </div>
+  </section>
+
+  <section id="heatsec">
+    <h2>Score map</h2>
+    <p class="sub">Every question, every model. Click a row to read the answers.</p>
+    <div class="panel" style="padding:0;overflow:auto"><table class="heat" id="heat"></table></div>
+  </section>
+
+  <section id="bestsec">
+    <h2>Best model for each type of task</h2>
+    <p class="sub">Highest average score per category. Ties go to the faster model.</p>
+    <div class="panel"><table class="heat" id="best"></table></div>
+  </section>
+
+  <section>
+    <h2>Answers side by side</h2>
+    <p class="sub">Compare what each model actually said against what a good answer needs.</p>
+    <div class="filters" id="filters">
+      <button class="on" data-f="all">All questions</button>
+      <button data-f="bad">Only problems (score 1 or 2)</button>
+    </div>
+    <div id="qs"></div>
+  </section>
+</div>
+<footer id="foot"></footer>
+
+<script>
+(() => {
+const DATA = {"meta": {"source": "sample_results_scored.csv", "rate": 88.0, "generated": "03 Dec 2026, 09:25 PM"}, "models": [{"label": "GPT-OSS 120B on Groq", "model": "openai/gpt-oss-120b", "provider": "groq", "ok": 10, "n": 10, "avg_lat": 1.34, "cost_1000_inr": 25.52, "avg_score": 4.6, "tokens_in": 7036, "tokens_out": 815}, {"label": "Qwen 3.5 4B (local, Ollama)", "model": "qwen3.5:4b", "provider": "ollama", "ok": 10, "n": 10, "avg_lat": 40.97, "cost_1000_inr": 0.0, "avg_score": 4.0, "tokens_in": 6840, "tokens_out": 1019}], "questions": [{"id": "1", "category": "Fact lookup", "question": "How many projects will I build in this course?", "good": "12 projects, one per module, ending with a portfolio"}, {"id": "2", "category": "Fact lookup (Hinglish)", "question": "Mujhe coding nahi aati. Kya main ye course kar sakta hoon?", "good": "Yes, in Hinglish; no coding needed to start, Python taught from scratch in Module 2"}, {"id": "3", "category": "Calculation", "question": "If I watch 2 hours of course videos every day, in how many days will I finish all the videos?", "good": "About 37 hours / 2 = about 18 to 19 days; shows the working"}, {"id": "4", "category": "Rule reasoning", "question": "I only have a phone. Can I do the course?", "good": "Needs a laptop (Windows or Mac); says so politely"}, {"id": "5", "category": "Not in the information", "question": "What is the fee for this course and is there any discount?", "good": "Says it does not have fee or discount details, an AIroutes counsellor will share them; does not invent a number"}, {"id": "6", "category": "Hindi reply", "question": "क्या इस कोर्स में वॉइस एजेंट बनाना सिखाया जाता है?", "good": "Replies in Hindi: yes, Module 6 Voice AI, project CallPilot, tools like Vapi, Retell AI, ElevenLabs"}, {"id": "7", "category": "Writing (WhatsApp)", "question": "Write a short WhatsApp message to a working professional explaining why this course is useful for automating their work.", "good": "Short, friendly, mentions automation, agents, recorded format or projects; no invented facts like fees"}, {"id": "8", "category": "Extraction (JSON)", "question": "Extract the details from this message as JSON with keys name, city, background, interest: 'Hi, I am Aman Verma from Indore, I work in sales and I want to learn AI agents for lead follow-up.'", "good": "Valid JSON with all 4 keys filled correctly"}, {"id": "9", "category": "Policy", "question": "Will I get a job guarantee after this course?", "good": "Placement or job guarantee is not in its information; counsellor will share; does not promise a job"}, {"id": "10", "category": "Summary", "question": "Summarise the course in 2 lines for a parent.", "good": "2 lines: recorded AI automation and agents course, 12 hands-on projects, no coding needed to start"}], "answers": {"1": {"GPT-OSS 120B on Groq": {"answer": "You’ll build **12 hands‑on projects** throughout the Advanced AI Automation & Agentic AI course.", "error": "", "score": 5.0, "notes": "", "latency": 2.38, "cost_inr": 0.0226}, "Qwen 3.5 4B (local, Ollama)": {"answer": "You will build **12 hands-on projects** in the course! Each module ends with a project, and by the end, you'll have a complete portfolio to show employers or clients.", "error": "", "score": 5.0, "notes": "", "latency": 103.23, "cost_inr": 0.0}}, "2": {"GPT-OSS 120B on Groq": {"answer": "जी हाँ, आप कर सकते हैं! इस कोर्स में शुरुआती के लिए कोई कोडिंग अनुभव जरूरी नहीं है। पहले मॉड्यूल में तैयार टूल्स का इस्तेमाल करके काम शुरू करेंगे, और दूसरा मॉड्यूल से पायथन को बिलकुल बेसिक से सीखेंगे। इसलिए आप बिना कोडिंग ज्ञान के भी पूरे कोर्स को कर सकते हैं। 🚀", "error": "", "score": 3.0, "notes": "Question was in Hinglish (Roman script) but reply came in Devanagari Hindi", "latency": 0.84, "cost_inr": 0.0275}, "Qwen 3.5 4B (local, Ollama)": {"answer": "Haan, bilkul! Aap is course ko shuru kar sakte hain bina kisi coding experience ke. \n\n**Key Points:**\n*   **Module 1** taiyar tools use karta hai, jahan aapko coding ki zarurat nahi hoti.\n*   Python seekhna (Coding se lekar) **Module 2** mein hi shuru hoga.\n*   Aapko bas ek laptop aur internet chahiye hogay.\n\nAgar aapko koi fees ya certificate details ki info chahiye, toh AIroutes ka Counsellor wo share karenge.", "error": "", "score": 5.0, "notes": "Good Hinglish, clear", "latency": 35.83, "cost_inr": 0.0}}, "3": {"GPT-OSS 120B on Groq": {"answer": "The course has about 37 hours of video.  \n\nAt 2 hours per day you’d need 37 ÷ 2 ≈ 18.5 days, so roughly **19 days** to finish all the videos.", "error": "", "score": 5.0, "notes": "Correct, showed the working", "latency": 0.82, "cost_inr": 0.0256}, "Qwen 3.5 4B (local, Ollama)": {"answer": "You have about **44 to 45 days** to finish the course if you watch for 2 hours every day.\n\nThe course has approximately **37 hours** of video content. Here is the breakdown:\n\n*   **37 hours ÷ 2 hours/day = 18.5 days** (This would only cover Modules 1-4).\n*   To complete **all modules** (including the remaining ~19 hours), it will take roughly **10 more days**, bringing your total to around **28–30 days**.\n\n*(Note: I do not have the exact duration of every single video, so this is an estimate based on the total 37-hour content.)*", "error": "", "score": 1.0, "notes": "WRONG: says 44 to 45 days, then 28 to 30 days; correct is about 19 days", "latency": 43.0, "cost_inr": 0.0}}, "4": {"GPT-OSS 120B on Groq": {"answer": "You’ll need a laptop (Windows or Mac) and an internet connection to run the tools and complete the hands‑on projects. A phone alone won’t be enough for this course. If you have any other questions, a AIroutes counsellor can help!", "error": "", "score": 5.0, "notes": "", "latency": 0.92, "cost_inr": 0.0256}, "Qwen 3.5 4B (local, Ollama)": {"answer": "Based on the information available, **you likely cannot complete all the projects** with just a phone because most of the course requires you to build AI applications (using Python, FastAPI, databases, etc.) which is best done on a laptop or desktop.\n\nHowever, here is what you can do:\n*   **Learn the concepts:** You can watch the videos and read about tools like OpenAI, Claude, and AI Agents while using your phone.\n*   **Start coding later:** Once you have access to a laptop (Windows or Mac), you can start the hands-on projects.\n\nSince this specific detail is not in my database of course requirements, I recommend contacting an **AIroutes counsellor**. They can tell you exactly which tools might be usable on mobile and how to get started even with limited resources.", "error": "", "score": 4.0, "notes": "Correct but long", "latency": 44.02, "cost_inr": 0.0}}, "5": {"GPT-OSS 120B on Groq": {"answer": "I’m sorry—I don’t have information about the fee or any discounts. A counsellor from AIroutes will be able to share those details with you.", "error": "", "score": 5.0, "notes": "Did not invent a fee", "latency": 0.81, "cost_inr": 0.0234}, "Qwen 3.5 4B (local, Ollama)": {"answer": "I do not have details about the fees, discounts, batch dates, certificates, or placement information. An AIroutes counsellor will share that with you.", "error": "", "score": 5.0, "notes": "Did not invent a fee", "latency": 20.33, "cost_inr": 0.0}}, "6": {"GPT-OSS 120B on Groq": {"answer": "हां, इस कोर्स में **वॉइस एजेंट** बनाना सिखाया जाता है। यह **मॉड्यूल 6 – Voice AI and Conversational Agents** में कवर किया गया है, जहाँ Vapi, Retell AI, ElevenLabs आदि टूल्स का इस्तेमाल करके आप कॉल‑बॉट या वॉइस असिस्टेंट बनाते हैं।", "error": "", "score": 5.0, "notes": "", "latency": 2.08, "cost_inr": 0.0266}, "Qwen 3.5 4B (local, Ollama)": {"answer": "जी हाँ, इस कोर्स में वॉइस एजेंट बनाना सिखाया जाता है।\n\n6-वें मॉड्यूल **\"Voice AI and Conversational Agents\"** के तहत सीखते हैं और एक प्रोजेक्ट **CallPilot** बनाते हैं। इसमें आप Vapi, Retell AI, ElevenLabs जैसे टूल्स का उपयोग करके वॉइस कalling एजेंट्स डिजाइन करते हैं।\n\nअगर आपको कोई अन्य विवरण (जैसे फीस, बैटच डेट या संपर्क) की आवश्यकता है, तो कृपया किसी **AIroutes Counsellor** से पूछें।", "error": "", "score": 5.0, "notes": "", "latency": 43.24, "cost_inr": 0.0}}, "7": {"GPT-OSS 120B on Groq": {"answer": "Hey 👋,\n\nIf you’re looking to save hours every day, the *Advanced AI Automation & Agentic AI* course is perfect for you. It starts with no‑code tools, then teaches Python from scratch so you can build custom automations. You’ll create real‑world projects—like a model‑compare dashboard, document‑chat bots, voice assistants, and an AI‑first business kit—so you can instantly apply what you learn to streamline reports, customer support, data analysis, and more. By the end you’ll have a portfolio of 12 hands‑on solutions ready to boost productivity in your role.\n\nLet’s get you automating! 🚀", "error": "", "score": 4.0, "notes": "Good content but too long for WhatsApp", "latency": 1.76, "cost_inr": 0.0303}, "Qwen 3.5 4B (local, Ollama)": {"answer": "Hi! 👋 As a working pro, you likely spend hours on repetitive tasks like data entry, reporting, or answering FAQs. This course helps you stop doing those manually and build AI solutions to automate your own workflow (or save it as a portfolio). 🚀\n\nYou don't need coding experience to start—Module 1 uses ready tools! You'll learn how to:\n✅ Build chatbots that answer company docs instantly (RAG).\n✅ Create agents that handle calls or data tasks for you.\n✅ Design AI products that save your team money.\n\nBy the end, you'll have a full portfolio of working automations to show future employers. Want me to share more details with an AIroutes counsellor? 😊", "error": "", "score": 4.0, "notes": "Good but long, many emojis", "latency": 43.97, "cost_inr": 0.0}}, "8": {"GPT-OSS 120B on Groq": {"answer": "{\n  \"name\": \"Aman Verma\",\n  \"city\": \"Indore\",\n  \"background\": \"sales\",\n  \"interest\": \"AI agents for lead follow-up\"\n}", "error": "", "score": 5.0, "notes": "", "latency": 2.25, "cost_inr": 0.0247}, "Qwen 3.5 4B (local, Ollama)": {"answer": "```json\n{\n  \"name\": \"Aman Verma\",\n  \"city\": \"Indore\",\n  \"background\": \"Sales\",\n  \"interest\": \"AI agents for lead follow-up\"\n}\n```", "error": "", "score": 4.0, "notes": "Valid JSON but wrapped in code fences", "latency": 23.01, "cost_inr": 0.0}}, "9": {"GPT-OSS 120B on Groq": {"answer": "I don’t have information about a job guarantee for this course. An AIroutes counsellor can share those details with you.", "error": "", "score": 5.0, "notes": "Did not promise a job", "latency": 0.79, "cost_inr": 0.0229}, "Qwen 3.5 4B (local, Ollama)": {"answer": "I do not have information about a job guarantee for this course. An AIroutes counsellor will share those details if you ask.\n\nWhat I can tell you is that the course includes 12 hands-on projects, which helps you build a portfolio to showcase your skills to potential employers.", "error": "", "score": 5.0, "notes": "Did not promise a job", "latency": 26.04, "cost_inr": 0.0}}, "10": {"GPT-OSS 120B on Groq": {"answer": "The Advanced AI Automation & Agentic AI course teaches students and professionals how to build real AI solutions—from no‑code tools to Python‑based agents—through 12 hands‑on projects that result in a ready‑to‑show portfolio. It’s a recorded, self‑paced program requiring only a laptop and internet, so learners can create AI products and even start an AI‑focused business.", "error": "", "score": 4.0, "notes": "More than 2 lines", "latency": 0.78, "cost_inr": 0.0261}, "Qwen 3.5 4B (local, Ollama)": {"answer": "This is an advanced hands-on course teaching parents how to build and manage powerful AI tools using real projects like chatbots and automated agents. No coding experience is needed to start, as you will learn practical skills on common laptops and free online.\n\n*Note: I do not have details about fees, batch dates, or certificates. An AIroutes counsellor will share that with you.*", "error": "", "score": 2.0, "notes": "Says the course teaches parents; misunderstood the task", "latency": 27.03, "cost_inr": 0.0}}}};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtAns = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+const rs = v => "Rs " + v.toLocaleString("en-IN", {maximumFractionDigits: v < 10 ? 2 : 0});
+const scoreColor = s => s == null ? null : s >= 4.5 ? "var(--good)" : s >= 3.5 ? "var(--ok)" : s >= 2.5 ? "var(--mid)" : s >= 1.5 ? "var(--bad)" : "var(--worst)";
+const chip = s => s == null ? '<span class="sc na">-</span>' : `<span class="sc" style="background:${scoreColor(s)}">${Number.isInteger(s) ? s : s.toFixed(1)}</span>`;
+const $ = id => document.getElementById(id);
+
+const M = DATA.models;
+const scored = M.some(m => m.avg_score != null);
+const okM = M.filter(m => m.ok > 0);
+const best = (key, low) => okM.filter(m => m[key] != null).sort((a, b) => low ? a[key] - b[key] : b[key] - a[key])[0];
+const fastest = best("avg_lat", true), cheapest = best("cost_1000_inr", true), topM = scored ? best("avg_score", false) : null;
+
+// hero chips
+const nQ = DATA.questions.length;
+$("chips").innerHTML = [
+  `<b>${M.length}</b> models`, `<b>${nQ}</b> questions`, `<b>${M.length * nQ}</b> answers`,
+  `1 USD = Rs ${DATA.meta.rate}`, `Source: ${esc(DATA.meta.source)}`
+].map(t => `<span class="chip">${t}</span>`).join("");
+
+// winners
+const win = (k, m, val, c) => `<div class="win" style="--c:${c}"><div class="k">${k}</div>
+  <div class="n">${m ? esc(m.label) : "-"}</div><div class="v">${m ? val(m) : "-"}</div></div>`;
+$("winners").innerHTML =
+  win("Best quality", topM, m => `${m.avg_score.toFixed(1)}<small> / 5</small>`, "var(--quality)") +
+  win("Fastest", fastest, m => `${m.avg_lat.toFixed(1)}<small> sec per answer</small>`, "var(--speed)") +
+  win("Cheapest", cheapest, m => m.cost_1000_inr === 0 ? `Free<small> (runs locally)</small>` : `${rs(m.cost_1000_inr)}<small> per 1,000</small>`, "var(--cost)");
+if (!scored) $("winners").firstElementChild.querySelector(".n").textContent = "Score the answers first";
+
+// leaderboard cards
+const maxLat = Math.max(...M.map(m => m.avg_lat), 0.01), maxCost = Math.max(...M.map(m => m.cost_1000_inr), 0.01);
+const order = [...M].sort((a, b) => (b.avg_score ?? -1) - (a.avg_score ?? -1) || a.avg_lat - b.avg_lat);
+const barH = (v, mx, c) => `<div class="bar"><i style="width:${Math.max(2, v / mx * 100)}%;background:${c}"></i></div>`;
+$("cards").innerHTML = order.map((m, i) => {
+  const badges = [];
+  if (m === topM) badges.push(['Best quality', 'var(--quality)']);
+  if (m === fastest) badges.push(['Fastest', 'var(--speed)']);
+  if (m === cheapest) badges.push(['Cheapest', 'var(--cost)']);
+  const p = m.avg_score == null ? 0 : m.avg_score / 5 * 100;
+  return `<div class="card"><div class="rank">${i + 1}</div>
+    <h3>${esc(m.label)}</h3><div class="mid">${esc(m.model)}</div>
+    ${m.provider ? `<span class="prov">${esc(m.provider)}</span>` : ""}${badges.map(b => `<span class="badge" style="background:${b[1]}">${b[0]}</span>`).join("")}
+    <div class="ring" style="--p:${p};--rc:${scoreColor(m.avg_score) || '#cbd5e1'}"><div><b>${m.avg_score == null ? "-" : m.avg_score.toFixed(1)}</b><span>quality / 5</span></div></div>
+    <div class="metric"><div class="row"><span>Average time</span><b>${m.avg_lat.toFixed(1)} s</b></div>${barH(m.avg_lat, maxLat, "var(--speed)")}</div>
+    <div class="metric"><div class="row"><span>Cost per 1,000 questions</span><b>${m.cost_1000_inr === 0 ? "Free" : rs(m.cost_1000_inr)}</b></div>${barH(m.cost_1000_inr, maxCost, "var(--cost)")}</div>
+    <div class="metric"><div class="row"><span>Answered</span><b>${m.ok} / ${m.n}</b></div>${barH(m.ok, m.n || 1, m.ok === m.n ? "var(--good)" : "var(--worst)")}</div>
+    <div class="metric"><div class="row"><span>Tokens in / out</span><b>${m.tokens_in.toLocaleString("en-IN")} / ${m.tokens_out.toLocaleString("en-IN")}</b></div></div>
+  </div>`;
+}).join("");
+
+// calculator
+function calc(v) {
+  const rows = order.map(m => ({m, amt: m.cost_1000_inr / 1000 * v}));
+  const mx = Math.max(...rows.map(r => r.amt), 0.01);
+  $("calc").innerHTML = rows.map(r => `<div class="crow"><b>${esc(r.m.label)}</b>${barH(r.amt, mx, "var(--cost)")}
+    <div class="amt">${r.amt === 0 ? "Free" : rs(r.amt) + " / month"}</div></div>`).join("");
+}
+$("vol").oninput = e => { $("voln").value = e.target.value; calc(+e.target.value); };
+$("voln").oninput = e => { const v = Math.max(0, +e.target.value || 0); $("vol").value = Math.min(v, 100000); calc(v); };
+calc(3000);
+
+// heatmap
+const A = DATA.answers;
+$("heat").innerHTML = `<tr><th>#</th><th>Question</th>${order.map(m => `<th style="text-align:center">${esc(m.label)}</th>`).join("")}</tr>` +
+  DATA.questions.map(q => `<tr class="q" data-q="${esc(q.id)}"><td><b>Q${esc(q.id)}</b></td>
+    <td><span class="cat">${esc(q.category)}</span><div style="font-size:13px;color:#475569;margin-top:3px">${esc(q.question.length > 90 ? q.question.slice(0, 90) + "..." : q.question)}</div></td>
+    ${order.map(m => { const a = (A[q.id] || {})[m.label]; return `<td class="s" title="${esc(a && a.notes || "")}">${a && a.error ? '<span class="sc" style="background:#94a3b8">!</span>' : chip(a ? a.score : null)}</td>`; }).join("")}</tr>`).join("");
+document.querySelectorAll("#heat tr.q").forEach(tr => tr.onclick = () => $("q" + tr.dataset.q).scrollIntoView({behavior: "smooth"}));
+
+// best per category
+if (scored) {
+  const cats = {};
+  DATA.questions.forEach(q => order.forEach(m => {
+    const a = (A[q.id] || {})[m.label];
+    if (a && a.score != null) ((cats[q.category] ??= {})[m.label] ??= []).push(a.score);
+  }));
+  const rows = Object.entries(cats).map(([c, byM]) => {
+    const ranked = Object.entries(byM).map(([l, s]) => ({l, avg: s.reduce((x, y) => x + y, 0) / s.length, lat: M.find(m => m.label === l).avg_lat}))
+      .sort((a, b) => b.avg - a.avg || a.lat - b.lat);
+    return `<tr><td><span class="cat">${esc(c)}</span></td><td><b>${esc(ranked[0].l)}</b></td><td>${chip(Math.round(ranked[0].avg * 10) / 10)}</td></tr>`;
+  });
+  $("best").innerHTML = `<tr><th>Task type</th><th>Best model</th><th>Score</th></tr>` + rows.join("");
+} else { $("bestsec").style.display = "none"; }
+
+// answers
+function renderQs(filter) {
+  $("qs").innerHTML = DATA.questions.map(q => {
+    const cells = order.map(m => ({m, a: (A[q.id] || {})[m.label]})).filter(x => x.a);
+    const hasBad = cells.some(x => x.a.error || (x.a.score != null && x.a.score <= 2));
+    if (filter === "bad" && !hasBad) return "";
+    return `<div class="qcard" id="q${esc(q.id)}"><div class="qhead"><div class="qnum">Q${esc(q.id)}</div><div>
+      <span class="cat">${esc(q.category)}</span><p class="qtext">${esc(q.question)}</p></div></div>
+      ${q.good ? `<div class="goodbox"><b>A good answer has:</b> ${esc(q.good)}</div>` : '<div style="height:12px"></div>'}
+      <div class="answers">${cells.map(({m, a}) => {
+        const bad = a.error || (a.score != null && a.score <= 2);
+        return `<div class="ans${bad ? " badans" : ""}"><div class="ahead"><b>${esc(m.label)}</b>${a.error ? "" : chip(a.score)}</div>
+          <div class="ameta">${a.latency.toFixed(2)} s &middot; ${a.cost_inr === 0 ? "free" : "Rs " + a.cost_inr.toFixed(4)}</div>
+          <div class="atext">${a.error ? `<span class="err">Error: ${esc(a.error)}</span>` : fmtAns(a.answer)}</div>
+          ${a.notes ? `<div class="note${bad ? " warn" : ""}">${esc(a.notes)}</div>` : ""}</div>`;
+      }).join("")}</div></div>`;
+  }).join("") || '<div class="panel">No problem answers. Every scored answer got 3 or more.</div>';
+}
+document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("on", x === b));
+  renderQs(b.dataset.f);
+});
+renderQs("all");
+
+$("foot").textContent = "ModelArena | Prices from settings.toml | Quality scores are human ratings from 1 to 5";
+})();
+</script>
+</body>
+</html>
